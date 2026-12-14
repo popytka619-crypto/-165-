@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стальной Рейтинг</title>
+    <style>
+        :root {
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --surface-elevated: #282828;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent: #ff4500;
+            --accent-glow: rgba(255, 69, 0, 0.3);
+            --border: #333333;
+            --success: #2e7d32;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .mode-switcher {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(255, 69, 0, 0.1);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .exercise-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .exercise-btn {
+            padding: 10px 5px;
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .exercise-btn.active {
+            border-color: var(--accent);
+            color: #fff;
+            background: var(--surface);
+        }
+
+        .leaderboard {
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .leaderboard-header {
+            display: grid;
+            grid-template-columns: 50px 1fr 80px 60px;
+            padding: 12px 16px;
+            background: var(--surface-elevated);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .leaderboard-row {
+            display: grid;
+            grid-template-columns: 50px 1fr 80px 60px;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-row:nth-child(2) {
+            background: rgba(255, 215, 0, 0.05);
+        }
+
+        .rank { font-weight: bold; font-size: 1.1rem; }
+        .rank-1 { color: #ffd700; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .player-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 32px; height: 32px; border-radius: 50%; background: #444; }
+        .username { font-weight: 500; font-size: 0.95rem; }
+
+        .result { font-weight: bold; text-align: right; }
+        .proof { text-align: center; font-size: 1.2rem; }
+        .proof-yes { color: var(--success); }
+        .proof-no { color: var(--text-secondary); opacity: 0.4; }
+
+        .form-section {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .form-section h3 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .submit-btn:hover { opacity: 0.9; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>СТАЛЬНОЙ РЕЙТИНГ</h1>
+
+    <div class="mode-switcher">
+        <button class="mode-btn active" onclick="switchMode('iron')">Железо</button>
+        <button class="mode-btn" onclick="switchMode('bodyweight')">Свой вес</button>
+    </div>
+
+    <div class="exercise-strip" id="exercise-strip"></div>
+
+    <div class="leaderboard">
+        <div class="leaderboard-header">
+            <div>Место</div>
+            <div>Атлет</div>
+            <div style="text-align: right;">Результат</div>
+            <div style="text-align: center;">Пруф</div>
+        </div>
+        <div id="leaderboard-body"></div>
+    </div>
+
+    <div class="form-section">
+        <h3>Добавить рекорд</h3>
+        <form id="record-form" onsubmit="addRecord(event)">
+            <div class="form-group">
+                <label>Упражнение</label>
+                <select class="form-control" id="form-exercise" required></select>
+            </div>
+            <div class="form-group">
+                <label>Юзернейм в Telegram</label>
+                <input type="text" class="form-control" id="form-username" placeholder="@username" required>
+            </div>
+            <div class="form-group">
+                <label>Результат (кг или повторения)</label>
+                <input type="number" step="0.5" class="form-control" id="form-result" placeholder="100" required>
+            </div>
+            <div class="form-group">
+                <label>Ссылка на пруф (видео/пост)</label>
+                <input type="url" class="form-control" id="form-proof" placeholder="https://youtube.com/...">
+            </div>
+            <button type="submit" class="submit-btn">Зафиксировать</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const exercises = {
+        iron: ["Жим лёжа", "Присед", "Становая тяга"],
+        bodyweight: ["Подтягивания", "Отжимания", "Отжимания на брусьях"]
+    };
+
+    let currentMode = 'iron';
+    let currentExercise = exercises.iron[0];
+
+    const data = {
+        "Жим лёжа": [
+            { username: "@iron_king", result: 160, proof: true },
+            { username: "@power_alex", result: 145, proof: true },
+            { username: "@newbie99", result: 110, proof: false }
+        ],
+        "Присед": [
+            { username: "@squat_god", result: 210, proof: true }
+        ],
+        "Становая тяга": [],
+        "Подтягивания": [],
+        "Отжимания": [],
+        "Отжимания на брусьях": []
+    };
+
+    function switchMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent.toLowerCase() === (mode === 'iron' ? 'железо' : 'свой вес'));
+        });
+        currentExercise = exercises[mode][0];
+        renderExerciseStrip();
+        renderLeaderboard();
+        updateFormOptions();
+    }
+
+    function selectExercise(ex) {
+        currentExercise = ex;
+        document.querySelectorAll('.exercise-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.textContent === ex);
+        });
+        renderLeaderboard();
+    }
+
+    function renderExerciseStrip() {
+        const strip = document.getElementById('exercise-strip');
+        strip.innerHTML = '';
+        exercises[currentMode].forEach(ex => {
+            const btn = document.createElement('button');
+            btn.className = `exercise-btn ${ex === currentExercise ? 'active' : ''}`;
+            btn.textContent = ex;
+            btn.onclick = () => selectExercise(ex);
+            strip.appendChild(btn);
+        });
+    }
+
+    function renderLeaderboard() {
+        const body = document.getElementById('leaderboard-body');
+        body.innerHTML = '';
+        const list = data[currentExercise] || [];
+
+        list.sort((a, b) => b.result - a.result);
+
+        if (list.length === 0) {
+            body.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary);">В этой категории пока нет рекордов. Стань первым!</div>`;
+            return;
+        }
+
+        list.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'leaderboard-row';
+            
+            let rankClass = 'rank';
+            if (index === 0) rankClass += ' rank-1';
+            if (index === 1) rankClass += ' rank-2';
+            if (index === 2) rankClass += ' rank-3';
+
+            row.innerHTML = `
+                <div class="${rankClass}">#${index + 1}</div>
+                <div class="player-info">
+                    <div class="avatar"></div>
+                    <div class="username">${item.username}</div>
+                </div>
+                <div class="result">${item.result} ${currentMode === 'iron' ? 'кг' : 'повт.'}</div>
+                <div class="proof ${item.proof ? 'proof-yes' : 'proof-no'}">${item.proof ? '✓' : '—'}</div>
+            `;
+            body.appendChild(row);
+        });
+    }
+
+    function updateFormOptions() {
+        const select = document.getElementById('form-exercise');
+        select.innerHTML = '';
+        exercises[currentMode].forEach(ex => {
+            const opt = document.createElement('option');
+            opt.value = ex;
+            opt.textContent = ex;
+            select.appendChild(opt);
+        });
+    }
+
+    function addRecord(event) {
+        event.preventDefault();
+        const ex = document.getElementById('form-exercise').value;
+        const username = document.getElementById('form-username').value;
+        const result = parseFloat(document.getElementById('form-result').value);
+        const proofUrl = document.getElementById('form-proof').value;
+
+        if (!data[ex]) data[ex] = [];
+
+        data[ex].push({
+            username: username.startsWith('@') ? username : `@${username}`,
+            result: result,
+            proof: proofUrl.trim() !== ''
+        });
+
+        document.getElementById('record-form').reset();
+        localStorage.setItem('steel_rating_data', JSON.stringify(data));
+        
+        renderLeaderboard();
+        selectExercise(ex);
+    }
+
+    window.onload = () => {
+        const saved = localStorage.getItem('steel_rating_data');
+        if (saved) {
+            Object.assign(data, JSON.parse(saved));
+        }
+        renderExerciseStrip();
+        renderLeaderboard();
+        updateFormOptions();
+    };
+</script>
+
+</body>
+</html>
